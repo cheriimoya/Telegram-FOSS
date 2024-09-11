@@ -33,6 +33,11 @@ RUN sdkmanager \
     "ndk;${ANDROID_NDK_VERSION}" \
     "cmake;3.22.1"
 
+# Add software needed to build the dependencies
+RUN apt update && apt install -y cmake ninja-build golang build-essential meson nasm gperf pkg-config python3
+ENV NDK=$ANDROID_NDK_HOME
+ENV NINJA_PATH=/usr/bin/ninja
+
 CMD mkdir -p /home/source/TMessagesProj/build/outputs/apk && \
     mkdir -p /home/gradle/TMessagesProj/build/outputs/bundle && \
     mkdir -p /home/source/TMessagesProj/build/outputs/native-debug-symbols && \
@@ -41,13 +46,6 @@ CMD mkdir -p /home/source/TMessagesProj/build/outputs/apk && \
              /home/source/TMessagesProj/build/outputs/mapping/TMessagesProj_AppStandalone && \
     cp -R /home/source/. /home/gradle && \
     cd /home/gradle && \
-    gradle --parallel \
-        :TMessagesProj_App:bundleBundleAfatRelease \
-        :TMessagesProj_AppStandalone:assembleAfatStandalone \
-        :TMessagesProj_AppHuawei:assembleAfatRelease --stacktrace && \
-    cp -R /home/gradle/TMessagesProj_AppHuawei/build/outputs/apk/. /home/source/TMessagesProj/build/outputs/apk && \
-    cp -R /home/gradle/TMessagesProj_AppStandalone/build/outputs/apk/. /home/source/TMessagesProj/build/outputs/apk && \
-    cp -R /home/gradle/TMessagesProj_App/build/outputs/bundle/. /home/source/TMessagesProj/build/outputs/bundle && \
-    cp -R /home/gradle/TMessagesProj_App/build/outputs/mapping/. /home/source/TMessagesProj/build/outputs/mapping/TMessagesProj_App && \
-    cp -R /home/gradle/TMessagesProj_AppHuawei/build/outputs/mapping/. /home/source/TMessagesProj/build/outputs/mapping/TMessagesProj_AppHuawei && \
-    cp -R /home/gradle/TMessagesProj_AppStandalone/build/outputs/mapping/. /home/source/TMessagesProj/build/outputs/mapping/TMessagesProj_AppStandalone
+    gradle :TMessagesProj_App:assembleAfatRelease --stacktrace && \
+    cp -R /home/gradle/TMessagesProj_App/build/outputs/apk/. /home/source/TMessagesProj/build/outputs/apk && \
+    cp -R /home/gradle/TMessagesProj_App/build/outputs/mapping/. /home/source/TMessagesProj/build/outputs/mapping/TMessagesProj_App

@@ -185,8 +185,9 @@ android {
 
         multiDexEnabled true
 
-        // Limit CMake to a single ABI for per-ABI F-Droid builds; has no effect otherwise.
-        if (singleFdAbi) ndk.abiFilters singleFdAbi
+        // Limit CMake to the target ABI. For per-ABI F-Droid builds, detectSingleFdAbi()
+        // returns the requested ABI; otherwise default to arm64-v8a only.
+        ndk.abiFilters singleFdAbi ?: 'arm64-v8a'
 
         externalNativeBuild {
             cmake {
